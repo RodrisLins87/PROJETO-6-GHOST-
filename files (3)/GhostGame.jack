@@ -1,0 +1,291 @@
+// GhostGame.jack
+//
+// Fase 0 – COUNTDOWN (3s): so o Jogador 2 (pessoa) pode se mover, para
+//                          se afastar do fantasma antes do inicio oficial.
+//                          O Jogador 1 (fantasma) fica completamente
+//                          travado: suas teclas nao sao lidas nesta fase
+//                          (handleGhostInput nao e chamado), entao nenhum
+//                          estado do fantasma (direcao/posicao) muda,
+//                          mesmo que teclas de seta sejam pressionadas.
+//                          Tambem nao ha logica de partida: sem checagem
+//                          de colisao e sem decremento do cronometro de
+//                          jogo (7s). Apenas o contador visual de 3s roda.
+// Fase 1 – JOGO (7s)     : ambos se movem; colisao e cronometro regressivo
+//                          de jogo ficam ativos e visiveis.
+// Fase 2 – GAME OVER     : "Game Over - Jogador X perdeu"; reinicia em 3s.
+//
+// ---------------------------------------------------------------------
+// CONTROLES (ver tambem secao "Controles" enviada junto com o codigo):
+//   Jogador 1 (fantasma) : setas direcionais  |  '.' = parar
+//   Jogador 2 (pessoa)   : w a s d (minusculas) | 'e' = parar
+//   ESC (ou Q, atalho extra) = encerra o programa definitivamente
+//
+// NOTA IMPORTANTE sobre o bug de controle do Jogador 2 (corrigido):
+// o codigo antigo comparava as teclas w/a/s/d com os codigos ASCII
+// MAIUSCULOS (87/65/83/68). O emulador/teclado do Nand2Tetris usado
+// neste projeto reporta o codigo das teclas de letra sem Shift como
+// MINUSCULO (119/97/115/100), exatamente como o PDF do projeto sugere
+// ("a", "d", "s", "w", "e" em minusculo). Por isso o Jogador 2 nao
+// respondia. A correcao abaixo compara com os codigos minusculos
+// corretos e, por seguranca/compatibilidade, tambem aceita os
+// maiusculos equivalentes — sem qualquer conflito com as teclas do
+// Jogador 1 (que usa apenas codigos especiais de seta e o caractere
+// '.', nunca letras).
+// ---------------------------------------------------------------------
+//
+// Spawn: posicoes do fantasma e da pessoa sao sorteadas a cada partida
+// via Random.jack, validadas contra Maze.isWall (nunca caem em parede)
+// e garantidamente distintas uma da outra.
+
+class GhostGame {
+
+    field Ghost  ghost;
+    field Person person;
+
+    field int phase;    // 0=countdown 1=jogo 2=gameover
+    field boolean quit;
+    field int winner;   // 1=fantasma ganhou  2=pessoa ganhou
+
+    field int tick;
+    field int gameTimer;
+    field int lastSec;
+
+    // 20 ticks x 50ms = 1 segundo
+    field int TPSec;
+    field int CD_TICKS;    // 3s countdown
+    field int GAME_TICKS;  // 7s jogo
+
+    // ----------------------------------------------------------------
+    // seed: indice da partida (0,1,2,...), usado para inicializar o
+    // gerador pseudoaleatorio (Random.jack) a cada nova partida.
+    // ----------------------------------------------------------------
+    constructor GhostGame new(int seed) {
+        var int gx, gy, px, py;
+        var int col, row;
+        var boolean ok, same;
+
+        let TPSec      = 20;
+        let CD_TICKS   = 60;
+        let GAME_TICKS = 140;
+
+        do Random.setSeed(seed + 1);
+
+        // Sorteia posicao livre do fantasma (celula que nao e parede)
+        let ok = false;
+        while (~ok) {
+            let col = Random.nextRange(1, 30);
+            let row = Random.nextRange(1, 11);
+            if (~Maze.isWall(col, row)) {
+                let ok = true;
+            }
+        }
+        let gx = col * 16;
+        let gy = Maze.offsetY() + (row * 16);
+
+        // Sorteia posicao livre da pessoa (celula livre e diferente da do fantasma)
+        let ok = false;
+        while (~ok) {
+            let col = Random.nextRange(1, 30);
+            let row = Random.nextRange(1, 11);
+            let px  = col * 16;
+            let py  = Maze.offsetY() + (row * 16);
+
+            let same = false;
+            if (px = gx) {
+                if (py = gy) {
+                    let same = true;
+                }
+            }
+
+            if (~Maze.isWall(col, row)) {
+                if (~same) {
+                    let ok = true;
+                }
+            }
+        }
+
+        do Screen.clearScreen();
+        do Maze.draw();
+
+        // Separador visual abaixo do HUD
+        do Screen.setColor(true);
+        do Screen.drawLine(0, 22, 511, 22);
+
+        let ghost  = Ghost.new(gx, gy);
+        let person = Person.new(px, py);
+
+        let phase     = 0;
+        let quit      = false;
+        let winner    = 0;
+        let tick      = 0;
+        let gameTimer = GAME_TICKS;
+        let lastSec   = -1;
+
+        // HUD inicial
+        do Texto.drawControls(11);
+        do Texto.drawCountdown(3, 0);
+        return this;
+    }
+
+    method void dispose() {
+        do ghost.dispose();
+        do person.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method void clearHUDLine0() {
+        do Screen.setColor(false);
+        do Screen.drawRectangle(0, 0, 511, 10);
+        return;
+    }
+
+    // ----------------------------------------------------------------
+    // Tela de Game Over no centro do labirinto
+    // ----------------------------------------------------------------
+    method void showGameOver() {
+        do Screen.setColor(true);
+        do Screen.drawRectangle(0, 80, 511, 175);
+        do Screen.setColor(false);
+        do Screen.drawRectangle(4, 84, 507, 171);
+
+        // "Game Over - Jogador X perdeu"
+        if (winner = 1) {
+            do Texto.drawGameOverJ2(116);  // fantasma pegou pessoa -> J2 perde
+        } else {
+            do Texto.drawGameOverJ1(116);  // tempo esgotou -> J1 perde
+        }
+        return;
+    }
+
+    // ----------------------------------------------------------------
+    // Le a tecla atual e movimenta o fantasma (Jogador 1).
+    // Setas direcionais + '.' para parar.
+    // ----------------------------------------------------------------
+    method void handleGhostInput(char key) {
+        if (key = 131) { do ghost.setDirection(1); }   // seta cima
+        if (key = 133) { do ghost.setDirection(2); }   // seta baixo
+        if (key = 130) { do ghost.setDirection(3); }   // seta esq
+        if (key = 132) { do ghost.setDirection(4); }   // seta dir
+        if (key = 46)  { do ghost.stop(); }             // '.' parar
+        return;
+    }
+
+    // ----------------------------------------------------------------
+    // Le a tecla atual e movimenta a pessoa (Jogador 2).
+    // w a s d (minusculo, codigo real reportado pelo teclado) + 'e' para
+    // parar. Tambem aceita as variantes maiusculas por compatibilidade,
+    // sem gerar conflito com nenhuma tecla do Jogador 1.
+    // ----------------------------------------------------------------
+    method void handlePersonInput(char key) {
+        if (key = 119) { do person.setDirection(1); }  // w cima (minusculo)
+        if (key = 87)  { do person.setDirection(1); }  // W cima (maiusculo)
+        if (key = 115) { do person.setDirection(2); }  // s baixo (minusculo)
+        if (key = 83)  { do person.setDirection(2); }  // S baixo (maiusculo)
+        if (key = 97)  { do person.setDirection(3); }  // a esq (minusculo)
+        if (key = 65)  { do person.setDirection(3); }  // A esq (maiusculo)
+        if (key = 100) { do person.setDirection(4); }  // d dir (minusculo)
+        if (key = 68)  { do person.setDirection(4); }  // D dir (maiusculo)
+        if (key = 101) { do person.stop(); }            // e parar (minusculo)
+        if (key = 69)  { do person.stop(); }            // E parar (maiusculo)
+        return;
+    }
+
+    // ----------------------------------------------------------------
+    method void run() {
+        var char key;
+        var int  curSec;
+
+        while (~quit) {
+            let key = Keyboard.keyPressed();
+
+            // ESC (140) = sair definitivamente; Q (81) = atalho extra
+            if (key = 140) { let quit = true; }
+            if (key = 81)  { let quit = true; }
+
+            // ==== FASE 0: COUNTDOWN (fantasma travado; so a pessoa se move) ====
+            if (phase = 0) {
+                // Jogador 1 (fantasma): nenhuma tecla e lida nem aplicada
+                // aqui, propositalmente — handleGhostInput() NAO e chamado
+                // nesta fase, entao direcao/posicao do fantasma nao mudam,
+                // mesmo que teclas de seta sejam pressionadas.
+                do handlePersonInput(key);
+
+                do person.move();
+
+                let tick = tick + 1;
+
+                // Atualiza contador 1x por segundo
+                let curSec = 3 - (tick / TPSec);
+                if (~(curSec = lastSec)) {
+                    let lastSec = curSec;
+                    if (curSec > 0) {
+                        do clearHUDLine0();
+                        do Texto.drawCountdown(curSec, 0);
+                    }
+                }
+
+                // Fim do countdown -> inicia o jogo (logica de partida passa a valer)
+                if (tick > (CD_TICKS - 1)) {
+                    let phase   = 1;
+                    let tick    = 0;
+                    let lastSec = -1;
+                    do clearHUDLine0();
+                    do Texto.drawTempo(GAME_TICKS / TPSec, 0);
+                }
+            }
+
+            // ==== FASE 1: JOGO (ambos se movem; colisao e tempo ativos) ====
+            if (phase = 1) {
+                do handleGhostInput(key);
+                do handlePersonInput(key);
+
+                do ghost.move();
+                do person.move();
+
+                // Colisao?
+                if (ghost.isAt(person.getX(), person.getY())) {
+                    let winner = 1;
+                    let phase  = 2;
+                    let tick   = 0;
+                    do showGameOver();
+                }
+
+                // Timer regressivo (so se ainda em fase 1)
+                if (phase = 1) {
+                    let gameTimer = gameTimer - 1;
+                    let curSec    = gameTimer / TPSec;
+                    if (~(curSec = lastSec)) {
+                        let lastSec = curSec;
+                        do clearHUDLine0();
+                        do Texto.drawTempo(curSec, 0);
+                    }
+                    if (gameTimer < 1) {
+                        let winner = 2;
+                        let phase  = 2;
+                        let tick   = 0;
+                        do showGameOver();
+                    }
+                }
+            }
+
+            // ==== FASE 2: GAME OVER (aguarda 3s e reinicia) ====
+            if (phase = 2) {
+                let tick = tick + 1;
+                if (tick > (CD_TICKS - 1)) {
+                    let quit = true;
+                }
+            }
+
+            do Sys.wait(50);
+        }
+        return;
+    }
+
+    method boolean shouldRestart() {
+        var boolean r;
+        let r = false;
+        if (phase = 2) { let r = true; }
+        return r;
+    }
+}

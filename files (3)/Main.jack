@@ -1,0 +1,20 @@
+// Main.jack
+// Passa o numero da partida como seed para spawn aleatorio.
+
+class Main {
+    function void main() {
+        var GhostGame game;
+        var boolean again;
+        var int gameNum;
+        let again   = true;
+        let gameNum = 0;
+        while (again) {
+            let game  = GhostGame.new(gameNum);
+            do game.run();
+            let again = game.shouldRestart();
+            do game.dispose();
+            let gameNum = gameNum + 1;
+        }
+        return;
+    }
+}

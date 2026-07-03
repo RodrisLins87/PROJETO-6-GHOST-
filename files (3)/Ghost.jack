@@ -1,0 +1,96 @@
+// Ghost.jack – Jogador 1 (o fantasma)
+// Controles: setas direcionais + '.' para parar
+// (a leitura efetiva das teclas ocorre em GhostGame.jack)
+
+class Ghost {
+
+    field int x, y;
+    field int direction;   // 0=parado 1=cima 2=baixo 3=esq 4=dir
+
+    constructor Ghost new(int Ax, int Ay) {
+        let x         = Ax;
+        let y         = Ay;
+        let direction = 0;
+        do draw();
+        return this;
+    }
+
+    method void dispose()              { do Memory.deAlloc(this); return; }
+    method int  getX()                 { return x; }
+    method int  getY()                 { return y; }
+    method void setDirection(int d)    { let direction = d; return; }
+    method void stop()                 { let direction = 0; return; }
+
+    // Evita operador & em booleans (bug em alguns compiladores Jack)
+    method boolean isAt(int px, int py) {
+        var boolean r;
+        let r = false;
+        if (x = px) {
+            if (y = py) {
+                let r = true;
+            }
+        }
+        return r;
+    }
+
+    // Sprite 16×16 via Memory.poke  (fantasma feliz)
+    method void draw() {
+        var int b;
+        let b = 16384 + (y * 32) + (x / 16);
+        do Memory.poke(b,        8184);
+        do Memory.poke(b +  32, 16380);
+        do Memory.poke(b +  64, 25542);
+        do Memory.poke(b +  96,    -1);
+        do Memory.poke(b + 128, -2065);
+        do Memory.poke(b + 160, -7225);
+        do Memory.poke(b + 192, -7225);
+        do Memory.poke(b + 224, -2065);
+        do Memory.poke(b + 256,    -1);
+        do Memory.poke(b + 288,    -1);
+        do Memory.poke(b + 320,    -1);
+        do Memory.poke(b + 352, -4081);
+        do Memory.poke(b + 384, -2017);
+        do Memory.poke(b + 416,  -961);
+        do Memory.poke(b + 448,    -1);
+        do Memory.poke(b + 480,    -1);
+        return;
+    }
+
+    method void erase() {
+        var int b;
+        var int i;
+        let b = 16384 + (y * 32) + (x / 16);
+        let i = 0;
+        while (i < 16) {
+            do Memory.poke(b + (i * 32), 0);
+            let i = i + 1;
+        }
+        return;
+    }
+
+    // Move uma célula (16px) na direção atual; para se bater em parede.
+    method void move() {
+        var int nx, ny, col, row;
+        let nx = x;
+        let ny = y;
+
+        if (direction = 1) { let ny = y - 16; }
+        if (direction = 2) { let ny = y + 16; }
+        if (direction = 3) { let nx = x - 16; }
+        if (direction = 4) { let nx = x + 16; }
+
+        if (~(direction = 0)) {
+            let col = nx / 16;
+            let row = (ny - Maze.offsetY()) / 16;
+            if (Maze.isWall(col, row)) {
+                let direction = 0;
+            } else {
+                do erase();
+                let x = nx;
+                let y = ny;
+                do draw();
+            }
+        }
+        return;
+    }
+}

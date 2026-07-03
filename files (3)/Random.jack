@@ -1,0 +1,39 @@
+// Random.jack
+// Gerador de numeros pseudoaleatorios (LCG) para uso em Jack.
+// Jack nao possui operador de modulo nem biblioteca Random nativa,
+// entao o resto da divisao e obtido via subtracao (a - (a/b)*b),
+// mesma tecnica ja usada em GhostGame.jack.
+
+class Random {
+
+    static int seed;
+
+    /** Define a semente inicial. Deve ser chamada antes do primeiro uso. */
+    function void setSeed(int s) {
+        let seed = s;
+        if (seed < 1) {
+            let seed = 1;
+        }
+        return;
+    }
+
+    /** Avanca o gerador e retorna um inteiro pseudoaleatorio em [0, limit-1].
+     *  limit deve ser > 0. */
+    function int nextInt(int limit) {
+        var int a;
+
+        let seed = (seed * 31) + 17;
+
+        let a = seed;
+        if (a < 0) {
+            let a = -a;
+        }
+
+        return a - ((a / limit) * limit);
+    }
+
+    /** Retorna um inteiro pseudoaleatorio no intervalo [low, high] (inclusive). */
+    function int nextRange(int low, int high) {
+        return low + Random.nextInt((high - low) + 1);
+    }
+}

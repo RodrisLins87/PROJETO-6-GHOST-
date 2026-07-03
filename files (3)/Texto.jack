@@ -1,0 +1,574 @@
+// Texto.jack
+// Renderiza texto diretamente na RAM de video (sem Output).
+// Caracteres 8x11 pixels em grade de 16px horizontais.
+// Inclui glifo de '.' (ascii 46), usado no HUD para indicar a tecla
+// de parar do Jogador 1 (fantasma).
+
+class Texto {
+
+    function void drawChar(int ascii, int col, int y) {
+        var int b, r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10;
+        let b = 16384 + (y * 32) + col;
+        let r0=0; let r1=0; let r2=0; let r3=0; let r4=0;
+        let r5=0; let r6=0; let r7=0; let r8=0; let r9=0; let r10=0;
+
+        if (ascii = 32) {
+        }
+        if (ascii = 42) {
+            let r1 = 1168;
+            let r2 = 672;
+            let r3 = 448;
+            let r4 = 4080;
+            let r5 = 448;
+            let r6 = 672;
+            let r7 = 1168;
+        }
+        if (ascii = 45) {
+            let r5 = 4080;
+        }
+        if (ascii = 46) {
+            let r7 = 384;
+            let r8 = 384;
+        }
+        if (ascii = 48) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 49) {
+            let r0 = 384;
+            let r1 = 448;
+            let r2 = 384;
+            let r3 = 384;
+            let r4 = 384;
+            let r5 = 384;
+            let r6 = 384;
+            let r7 = 384;
+            let r8 = 4080;
+        }
+        if (ascii = 50) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 2048;
+            let r3 = 2048;
+            let r4 = 1792;
+            let r5 = 448;
+            let r6 = 96;
+            let r7 = 48;
+            let r8 = 4080;
+        }
+        if (ascii = 51) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 2048;
+            let r3 = 2048;
+            let r4 = 1920;
+            let r5 = 2048;
+            let r6 = 2048;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 52) {
+            let r0 = 2064;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 4080;
+            let r5 = 2048;
+            let r6 = 2048;
+            let r7 = 2048;
+            let r8 = 2048;
+        }
+        if (ascii = 53) {
+            let r0 = 4080;
+            let r1 = 16;
+            let r2 = 16;
+            let r3 = 2032;
+            let r4 = 2048;
+            let r5 = 2048;
+            let r6 = 2048;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 54) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 16;
+            let r3 = 2032;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 55) {
+            let r0 = 4080;
+            let r1 = 2048;
+            let r2 = 2048;
+            let r3 = 1024;
+            let r4 = 512;
+            let r5 = 256;
+            let r6 = 256;
+            let r7 = 256;
+            let r8 = 256;
+        }
+        if (ascii = 56) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2016;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 57) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 4064;
+            let r5 = 2048;
+            let r6 = 2048;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 58) {
+            let r2 = 192;
+            let r3 = 192;
+            let r6 = 192;
+            let r7 = 192;
+        }
+        if (ascii = 65) {
+            let r0 = 384;
+            let r1 = 960;
+            let r2 = 1632;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 4080;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2064;
+        }
+        if (ascii = 68) {
+            let r0 = 1008;
+            let r1 = 1040;
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 1040;
+            let r8 = 1008;
+        }
+        if (ascii = 69) {
+            let r0 = 4080;
+            let r1 = 16;
+            let r2 = 16;
+            let r3 = 4080;
+            let r4 = 16;
+            let r5 = 16;
+            let r6 = 16;
+            let r7 = 16;
+            let r8 = 4080;
+        }
+        if (ascii = 71) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 16;
+            let r3 = 16;
+            let r4 = 3856;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 74) {
+            let r0 = 4080;
+            let r1 = 256;
+            let r2 = 256;
+            let r3 = 256;
+            let r4 = 256;
+            let r5 = 256;
+            let r6 = 256;
+            let r7 = 272;
+            let r8 = 480;
+        }
+        if (ascii = 79) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 80) {
+            let r0 = 2032;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2032;
+            let r4 = 16;
+            let r5 = 16;
+            let r6 = 16;
+            let r7 = 16;
+            let r8 = 16;
+        }
+        if (ascii = 81) {
+            let r0 = 2016;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2448;
+            let r5 = 2320;
+            let r6 = 3600;
+            let r7 = 2064;
+            let r8 = 4064;
+        }
+        if (ascii = 83) {
+            let r0 = 2032;
+            let r1 = 16;
+            let r2 = 16;
+            let r3 = 16;
+            let r4 = 2016;
+            let r5 = 2048;
+            let r6 = 2048;
+            let r7 = 2048;
+            let r8 = 2032;
+        }
+        if (ascii = 84) {
+            let r0 = 4080;
+            let r1 = 384;
+            let r2 = 384;
+            let r3 = 384;
+            let r4 = 384;
+            let r5 = 384;
+            let r6 = 384;
+            let r7 = 384;
+            let r8 = 384;
+        }
+        if (ascii = 87) {
+            let r0 = 2064;
+            let r1 = 2064;
+            let r2 = 2064;
+            let r3 = 2448;
+            let r4 = 2448;
+            let r5 = 1632;
+            let r6 = 1632;
+            let r7 = 576;
+            let r8 = 576;
+        }
+        if (ascii = 97) {
+            let r2 = 2016;
+            let r3 = 2048;
+            let r4 = 4064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 3088;
+            let r8 = 4064;
+        }
+        if (ascii = 100) {
+            let r2 = 2048;
+            let r3 = 2048;
+            let r4 = 4064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 4064;
+        }
+        if (ascii = 101) {
+            let r2 = 2016;
+            let r3 = 2064;
+            let r4 = 4080;
+            let r5 = 16;
+            let r6 = 16;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 103) {
+            let r2 = 4064;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 4064;
+            let r7 = 2048;
+            let r8 = 2016;
+        }
+        if (ascii = 105) {
+            let r2 = 384;
+            let r3 = 384;
+            let r4 = 384;
+            let r5 = 384;
+            let r6 = 384;
+            let r7 = 384;
+            let r8 = 384;
+        }
+        if (ascii = 106) {
+            let r2 = 384;
+            let r3 = 384;
+            let r4 = 384;
+            let r5 = 384;
+            let r6 = 384;
+            let r7 = 400;
+            let r8 = 480;
+        }
+        if (ascii = 109) {
+            let r2 = 2032;
+            let r3 = 272;
+            let r4 = 272;
+            let r5 = 272;
+            let r6 = 272;
+            let r7 = 272;
+            let r8 = 272;
+        }
+        if (ascii = 110) {
+            let r2 = 2032;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2064;
+        }
+        if (ascii = 111) {
+            let r2 = 2016;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 2016;
+        }
+        if (ascii = 112) {
+            let r2 = 2032;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2032;
+            let r6 = 16;
+            let r7 = 16;
+            let r8 = 16;
+        }
+        if (ascii = 114) {
+            let r2 = 2032;
+            let r3 = 2064;
+            let r4 = 16;
+            let r5 = 16;
+            let r6 = 16;
+            let r7 = 16;
+            let r8 = 16;
+        }
+        if (ascii = 115) {
+            let r2 = 2032;
+            let r3 = 16;
+            let r4 = 16;
+            let r5 = 2016;
+            let r6 = 2048;
+            let r7 = 2048;
+            let r8 = 2032;
+        }
+        if (ascii = 116) {
+            let r0 = 384;
+            let r1 = 384;
+            let r2 = 4080;
+            let r3 = 384;
+            let r4 = 384;
+            let r5 = 384;
+            let r6 = 384;
+            let r7 = 2432;
+            let r8 = 1920;
+        }
+        if (ascii = 117) {
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 2064;
+            let r6 = 2064;
+            let r7 = 2064;
+            let r8 = 4064;
+        }
+        if (ascii = 118) {
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2064;
+            let r5 = 1056;
+            let r6 = 576;
+            let r7 = 384;
+            let r8 = 256;
+        }
+        if (ascii = 119) {
+            let r2 = 2064;
+            let r3 = 2064;
+            let r4 = 2448;
+            let r5 = 1632;
+            let r6 = 1632;
+            let r7 = 576;
+            let r8 = 576;
+        }
+
+        do Memory.poke(b,       r0);
+        do Memory.poke(b +  32, r1);
+        do Memory.poke(b +  64, r2);
+        do Memory.poke(b +  96, r3);
+        do Memory.poke(b + 128, r4);
+        do Memory.poke(b + 160, r5);
+        do Memory.poke(b + 192, r6);
+        do Memory.poke(b + 224, r7);
+        do Memory.poke(b + 256, r8);
+        do Memory.poke(b + 288, r9);
+        do Memory.poke(b + 320, r10);
+        return;
+    }
+
+    function void drawInt(int n, int col, int y) {
+        var int d1, d2;
+        if (n > 9) {
+            let d1 = n / 10;
+            let d2 = n - (d1 * 10);
+            do Texto.drawChar(48 + d1, col,     y);
+            do Texto.drawChar(48 + d2, col + 1, y);
+        } else {
+            do Texto.drawChar(48 + n, col, y);
+            do Texto.drawChar(32,     col + 1, y);
+        }
+        return;
+    }
+
+    function void drawGameOverJ2(int y) {
+        do Texto.drawChar(71, 2, y);
+        do Texto.drawChar(97, 3, y);
+        do Texto.drawChar(109, 4, y);
+        do Texto.drawChar(101, 5, y);
+        do Texto.drawChar(32, 6, y);
+        do Texto.drawChar(79, 7, y);
+        do Texto.drawChar(118, 8, y);
+        do Texto.drawChar(101, 9, y);
+        do Texto.drawChar(114, 10, y);
+        do Texto.drawChar(32, 11, y);
+        do Texto.drawChar(45, 12, y);
+        do Texto.drawChar(32, 13, y);
+        do Texto.drawChar(74, 14, y);
+        do Texto.drawChar(111, 15, y);
+        do Texto.drawChar(103, 16, y);
+        do Texto.drawChar(97, 17, y);
+        do Texto.drawChar(100, 18, y);
+        do Texto.drawChar(111, 19, y);
+        do Texto.drawChar(114, 20, y);
+        do Texto.drawChar(32, 21, y);
+        do Texto.drawChar(50, 22, y);
+        do Texto.drawChar(32, 23, y);
+        do Texto.drawChar(112, 24, y);
+        do Texto.drawChar(101, 25, y);
+        do Texto.drawChar(114, 26, y);
+        do Texto.drawChar(100, 27, y);
+        do Texto.drawChar(101, 28, y);
+        do Texto.drawChar(117, 29, y);
+        return;
+    }
+
+    function void drawGameOverJ1(int y) {
+        do Texto.drawChar(71, 2, y);
+        do Texto.drawChar(97, 3, y);
+        do Texto.drawChar(109, 4, y);
+        do Texto.drawChar(101, 5, y);
+        do Texto.drawChar(32, 6, y);
+        do Texto.drawChar(79, 7, y);
+        do Texto.drawChar(118, 8, y);
+        do Texto.drawChar(101, 9, y);
+        do Texto.drawChar(114, 10, y);
+        do Texto.drawChar(32, 11, y);
+        do Texto.drawChar(45, 12, y);
+        do Texto.drawChar(32, 13, y);
+        do Texto.drawChar(74, 14, y);
+        do Texto.drawChar(111, 15, y);
+        do Texto.drawChar(103, 16, y);
+        do Texto.drawChar(97, 17, y);
+        do Texto.drawChar(100, 18, y);
+        do Texto.drawChar(111, 19, y);
+        do Texto.drawChar(114, 20, y);
+        do Texto.drawChar(32, 21, y);
+        do Texto.drawChar(49, 22, y);
+        do Texto.drawChar(32, 23, y);
+        do Texto.drawChar(112, 24, y);
+        do Texto.drawChar(101, 25, y);
+        do Texto.drawChar(114, 26, y);
+        do Texto.drawChar(100, 27, y);
+        do Texto.drawChar(101, 28, y);
+        do Texto.drawChar(117, 29, y);
+        return;
+    }
+
+    function void drawCountdown(int n, int y) {
+        do Texto.drawChar(65, 9, y);
+        do Texto.drawChar(103, 10, y);
+        do Texto.drawChar(117, 11, y);
+        do Texto.drawChar(97, 12, y);
+        do Texto.drawChar(114, 13, y);
+        do Texto.drawChar(100, 14, y);
+        do Texto.drawChar(97, 15, y);
+        do Texto.drawChar(110, 16, y);
+        do Texto.drawChar(100, 17, y);
+        do Texto.drawChar(111, 18, y);
+        do Texto.drawChar(58, 19, y);
+        do Texto.drawChar(32, 20, y);
+        do Texto.drawInt(n, 21, y);
+        do Texto.drawChar(115, 23, y);  // s
+        return;
+    }
+
+    function void drawTempo(int n, int y) {
+        do Texto.drawChar(84, 0, y);
+        do Texto.drawChar(101, 1, y);
+        do Texto.drawChar(109, 2, y);
+        do Texto.drawChar(112, 3, y);
+        do Texto.drawChar(111, 4, y);
+        do Texto.drawChar(58, 5, y);
+        do Texto.drawChar(32, 6, y);
+        do Texto.drawInt(n, 7, y);
+        do Texto.drawChar(115, 9, y);  // s
+        do Texto.drawChar(32,  10, y);  // limpa
+        return;
+    }
+
+    function void drawControls(int y) {
+        do Texto.drawChar(80, 1, y);
+        do Texto.drawChar(49, 2, y);
+        do Texto.drawChar(58, 3, y);
+        do Texto.drawChar(115, 4, y);
+        do Texto.drawChar(101, 5, y);
+        do Texto.drawChar(116, 6, y);
+        do Texto.drawChar(97, 7, y);
+        do Texto.drawChar(115, 8, y);
+        do Texto.drawChar(32,  9, y);  // '+'
+        do Texto.drawChar(46, 10, y);  // '.' = parar (Jogador 1)
+        do Texto.drawChar(32, 11, y);
+        do Texto.drawChar(32, 12, y);
+        do Texto.drawChar(80, 13, y);
+        do Texto.drawChar(50, 14, y);
+        do Texto.drawChar(58, 15, y);
+        do Texto.drawChar(87, 16, y);
+        do Texto.drawChar(65, 17, y);
+        do Texto.drawChar(83, 18, y);
+        do Texto.drawChar(68, 19, y);
+        do Texto.drawChar(32,  20, y);  // '+'
+        do Texto.drawChar(101, 21, y);  // 'e' = parar (Jogador 2)
+        do Texto.drawChar(32, 22, y);
+        do Texto.drawChar(32, 23, y);
+        do Texto.drawChar(81, 24, y);
+        do Texto.drawChar(58, 25, y);
+        do Texto.drawChar(83, 26, y);
+        do Texto.drawChar(97, 27, y);
+        do Texto.drawChar(105, 28, y);
+        do Texto.drawChar(114, 29, y);
+        return;
+    }
+
+}

@@ -1,0 +1,74 @@
+// Maze.jack
+// IMPORTANTE: isWall usa UMA UNICA instrucao return no final.
+// Varios compiladores Jack ignoram returns dentro de if-blocks;
+// este arquivo evita isso completamente com a variavel booleana w.
+
+class Maze {
+
+    function int offsetY()  { return 33; }
+    function int cellSize() { return 16; }
+
+    /** Retorna true se (col, row) e parede. Sem early returns. */
+    function boolean isWall(int col, int row) {
+        var boolean w;
+        let w = false;
+
+        // Bordas externas e fora dos limites (cols 0..31, rows 0..12)
+        if (col < 1)  { let w = true; }
+        if (col > 30) { let w = true; }
+        if (row < 1)  { let w = true; }
+        if (row > 11) { let w = true; }
+
+        // Paredes internas — so avalia se ainda nao e parede
+        if (~w) {
+            // Parede horizontal superior: row=3, col 4..13 e col 18..27
+            if (row = 3) {
+                if (col > 3)  { if (col < 14) { let w = true; } }
+                if (col > 17) { if (col < 28) { let w = true; } }
+            }
+            // Parede horizontal media-esq: row=6, col 3..7
+            if (row = 6) {
+                if (col > 2) { if (col < 8)  { let w = true; } }
+            }
+            // Parede horizontal media-dir: row=6, col 24..28
+            if (row = 6) {
+                if (col > 23) { if (col < 29) { let w = true; } }
+            }
+            // Parede horizontal inferior-esq: row=9, col 4..11
+            if (row = 9) {
+                if (col > 3) { if (col < 12) { let w = true; } }
+            }
+            // Parede horizontal inferior-dir: row=9, col 20..27
+            if (row = 9) {
+                if (col > 19) { if (col < 28) { let w = true; } }
+            }
+            // Pilar central: col=15, row=11
+            if (col = 15) {
+                if (row = 11) { let w = true; }
+            }
+        }
+        return w;
+    }
+
+    /** Desenha o labirinto completo. */
+    function void draw() {
+        var int col, row, x1, y1, oy, cs;
+        let oy = Maze.offsetY();
+        let cs = Maze.cellSize();
+        do Screen.setColor(true);
+        let row = 0;
+        while (row < 13) {
+            let col = 0;
+            while (col < 32) {
+                if (Maze.isWall(col, row)) {
+                    let x1 = col * cs;
+                    let y1 = oy + (row * cs);
+                    do Screen.drawRectangle(x1, y1, x1 + cs - 1, y1 + cs - 1);
+                }
+                let col = col + 1;
+            }
+            let row = row + 1;
+        }
+        return;
+    }
+}
